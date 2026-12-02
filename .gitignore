@@ -2,6 +2,7 @@
 /swarm
 /bin/
 /dist/
+/skills/rex-swarm/bin/
 .swarm/
 
 # Build, test, and editor files

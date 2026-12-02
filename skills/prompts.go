@@ -3,11 +3,11 @@ package skill
 
 import _ "embed"
 
-//go:embed references/coordinator.md
+//go:embed rex-swarm/references/coordinator.md
 var Coordinator string
 
-//go:embed references/worker.md
+//go:embed rex-swarm/references/worker.md
 var Worker string
 
-//go:embed references/verifier.md
+//go:embed rex-swarm/references/verifier.md
 var Verifier string

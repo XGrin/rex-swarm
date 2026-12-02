@@ -10,27 +10,33 @@ Run coding agents in [Rex](https://www.superlogical.com/rex/docs/installation) w
 
 ## Install
 
-You need Git with a configured commit identity, Go 1.27.3 or later to build from source, a running Rex service with its CLI, and at least one authenticated coding agent on your PATH. The repository includes adapters for Antigravity, Claude Code, Codex, and Droid. The adapters were tested on macOS.
+You need Git with a configured commit identity, a running Rex service with its CLI, and at least one authenticated coding agent on your PATH. The repository includes adapters for Antigravity, Claude Code, Codex, and Droid. The adapters were tested on macOS.
 
 ### Agent skill
 
-From this checkout, install the skill for Codex.
+Clone this repository and copy the entire `skills/rex-swarm/` folder into your skill directory. It contains the adapters, role instructions, and first-run CLI installer.
 
 ```sh
-sh scripts/install-skill.sh
+git clone https://github.com/XGrin/rex-swarm.git
+cd rex-swarm
+mkdir -p "$HOME/.agents/skills"
+cp -R skills/rex-swarm "$HOME/.agents/skills/"
 ```
 
-The installer puts the skill and CLI in `~/.agents/skills/rex-swarm`. Invoke it with `$rex-swarm`. For Antigravity, use the following destination and invoke `/rex-swarm`.
+Invoke `$rex-swarm` in Codex. For Antigravity, copy to the directory below and invoke `/rex-swarm`.
 
 ```sh
-sh scripts/install-skill.sh "$HOME/.gemini/config/skills/rex-swarm"
+mkdir -p "$HOME/.gemini/config/skills"
+cp -R skills/rex-swarm "$HOME/.gemini/config/skills/"
 ```
 
-Rerun the installer to upgrade. Replacing an existing adapter directory requires `trash`.
+On first use, the skill downloads the matching CLI from [GitHub Releases](https://github.com/XGrin/rex-swarm/releases), verifies its SHA-256 digest, and installs it in the skill's `bin/` directory. This step uses Python 3 and curl. Release binaries target macOS and Linux on ARM64 and x86-64. Subsequent calls reuse the installed binary.
+
+`sh scripts/install-skill.sh [DEST]` is a shortcut from the clone. When the shortcut replaces an existing adapter directory, it uses `trash`.
 
 ### CLI from source
 
-From this checkout, build the CLI and add it to PATH for the current shell.
+To build from this checkout, use Go 1.27.3 or later and add the binary to PATH for the current shell.
 
 ```sh
 go build -o bin/swarm ./cmd/swarm
@@ -140,7 +146,7 @@ The registry lookup order is `--registry FILE`, `<repo>/.swarm/registry.yaml`, t
 | `max_concurrent`, `quota_groups` | Limit concurrency by role, agent, or shared quota group. |
 | `monitor`, `limits` | Set Monitor timing and default rework, handoff, and restart limits. |
 
-Managed worktrees default to `~/.swarm/worktrees/`. Set `SWARM_WORKTREE_ROOT` to use another location. Set `SWARM_REX_BIN` to select a different Rex executable. For agent behavior and test evidence requirements, see the [role instructions](skill/references/).
+Managed worktrees default to `~/.swarm/worktrees/`. Set `SWARM_WORKTREE_ROOT` to use another location. Set `SWARM_REX_BIN` to select a different Rex executable. For agent behavior and test evidence requirements, see the [role instructions](skills/rex-swarm/references/).
 
 ## Monitor
 
@@ -171,6 +177,10 @@ SWARM_E2E=1 SWARM_E2E_HARNESSES=droid,codex go test ./tests/acceptance -run Test
 ```
 
 The live harness test requires the named agent CLIs to be installed and authenticated.
+
+### Publishing the CLI
+
+Set [`CLI_VERSION`](skills/rex-swarm/CLI_VERSION) to the release tag, such as `v0.1.0`. The [release workflow](.github/workflows/release.yml) runs the test suite when that tag is pushed and publishes the four platform executables to GitHub Releases.
 
 ### Manual rate-limit check
 

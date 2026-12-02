@@ -1,0 +1,51 @@
+name: Release CLI
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+concurrency:
+  group: release-${{ github.ref }}
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: go.mod
+          cache-dependency-path: go.sum
+
+      - name: Check release version
+        run: |
+          if [[ ! "$GITHUB_REF_NAME" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]] ||
+            [[ "$GITHUB_REF_NAME" != "$(cat skills/rex-swarm/CLI_VERSION)" ]]; then
+            echo "Release tag must be vMAJOR.MINOR.PATCH and match skills/rex-swarm/CLI_VERSION." >&2
+            exit 1
+          fi
+
+      - name: Test
+        run: go test ./...
+
+      - name: Build CLI binaries
+        env:
+          CGO_ENABLED: '0'
+        run: |
+          mkdir -p dist
+          for os in darwin linux; do
+            for arch in arm64 amd64; do
+              GOOS="$os" GOARCH="$arch" go build -trimpath -o "dist/swarm-$os-$arch" ./cmd/swarm
+            done
+          done
+
+      - name: Publish binaries
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" --verify-tag --generate-notes dist/swarm-*

@@ -5,7 +5,7 @@ description: Coordinate coding agents across harnesses in long-lived Rex session
 
 # Rex Swarm
 
-Use the absolute path to this skill's `bin/swarm` for every `swarm` command. Send board updates and manage members through that CLI. End the turn after handling the current event so Monitor can wake you again.
+Resolve `scripts/ensure-cli.sh` relative to this file and run it with `sh` before issuing swarm commands. It prints the absolute path to `bin/swarm` and installs the CLI from GitHub Releases if needed. Use that path to send board updates and manage members. End the turn after handling the current event so Monitor can wake you again.
 
 When Rex delivers a pointer, run `swarm inbox --delivery N` and follow the returned `role_prompt`. Acknowledge the delivery with `swarm ack --delivery N` before working on it. When entering the workflow directly, read the instructions for your role.
 

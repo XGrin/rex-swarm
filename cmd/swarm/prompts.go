@@ -5,7 +5,7 @@ import (
 	"strings"
 
 	"rex-swarm/internal/board"
-	"rex-swarm/skill"
+	"rex-swarm/skills"
 )
 
 const memberPromptFooter = "Write to the board and manage members through swarm. Use swarm commands instead of calling the Rex CLI or sending input to other terminals. End the turn after handling the current events and wait for Monitor. Write reports in the task or user's language."
