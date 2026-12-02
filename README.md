@@ -180,3 +180,7 @@ Use an adapter with a measured `rate_limit.patterns` entry for the harness under
 2. Start the assigned Worker in a harness session that shows a quota error matching its adapter's rate-limit pattern.
 3. Run `swarm monitor --once`. Confirm the board records `rate_limited` and hands off to the fallback. Check that the affected terminal received no new delivery.
 4. Repeat with only the current agent in the fallback list. Confirm one block with reason `fallback_exhausted`.
+
+## License
+
+Rex Swarm is available under the [MIT License](LICENSE).
