@@ -2,7 +2,6 @@ package acceptance
 
 import (
 	"context"
-	"os"
 	"testing"
 	"time"
 
@@ -170,11 +169,7 @@ func TestA06_StallNudgeAndRateLimitFallback(t *testing.T) {
 	})
 }
 
-// TestA06_RealRateLimitE2E is the real-runtime half of A06. Reproducing a real
-// quota error consumes a signed-in harness session, so it runs only on demand.
+// TestA06_RealRateLimitE2E is a manual check because it consumes harness quota.
 func TestA06_RealRateLimitE2E(t *testing.T) {
-	if os.Getenv("SWARM_E2E") != "1" {
-		t.Skip("set SWARM_E2E=1 to run against real harnesses; the fake-runtime test above covers handoff and exhaustion")
-	}
-	t.Skip("follow the manual rate-limit check in the repository README")
+	t.Skip("reproducing a real rate limit requires a signed-in harness and a manual check")
 }
