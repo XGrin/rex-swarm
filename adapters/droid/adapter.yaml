@@ -1,0 +1,42 @@
+# Capabilities measured on macOS on 2026-11-27 with Rex 0.1.0-preview.23.
+harness: droid
+tested_version: "1.20.0"
+launch:
+  # Launch directly as the Rex pane program with --keep-open.
+  keep_open: true
+  command: [droid, --auto, low]
+  model_settings:
+    flag: --settings
+    template: '{"sessionDefaultSettings":{"model":{{model_json}}}}'
+  permission_policy: auto-low  # Medium and higher auto levels run rm and curl without a confirmation prompt.
+control:
+  # Measured on 2026-11-28. /new opens an idle session. Escape cancels the turn, clears input, and returns to idle.
+  reset_command: /new
+  interrupt_keys: [escape]
+capabilities:
+  interactive: true
+  structured_status: osc7501
+  safe_submit: two_step  # Send text with rex send, then submit with send-key enter.
+  context_reset: slash
+  soft_interrupt: escape
+  session_resume: unknown
+  usage_reporting: unknown
+  rate_limit_detection: unknown
+  requires_hooks: false
+rate_limit:
+  # Rate-limit output has yet to be measured for this harness.
+  patterns: []
+  auth_patterns: []
+# Map the OSC 7501 root record to member runtime_state (§6.1).
+status_map:
+  idle: idle
+  done: idle
+  working: busy
+  blocked/permission: waiting_permission
+  blocked/question: waiting_permission
+  blocked/auth: waiting_permission
+  error: unknown
+  none: unknown
+startup:
+  # Approve the first directory trust prompt manually. It has no runtime state record.
+  trust_prompt_reports_status: false

@@ -1,0 +1,42 @@
+# Capabilities measured on macOS on 2026-11-28 with Rex 0.1.0-preview.25.
+harness: claude
+tested_version: "2.1.326"
+launch:
+  # Launch directly as the Rex pane program with --keep-open.
+  keep_open: true
+  command: [claude, --permission-mode, acceptEdits]
+  model_args: [--model, "{model}"]
+  swarm_dir_args: [--add-dir, "{swarm_dir}"]
+  permission_policy: acceptEdits  # Edits are approved automatically. Bash commands still prompt for permission. Override --permission-mode through registry args.
+control:
+  # Measured on 2026-11-28. /clear resets the session to idle. Escape cancels the turn and restores the draft. Use Ctrl+U to clear it.
+  reset_command: /clear
+  interrupt_keys: [escape, ctrl+u]
+capabilities:
+  interactive: true
+  structured_status: osc7501
+  safe_submit: two_step
+  context_reset: slash
+  soft_interrupt: escape
+  session_resume: unknown
+  usage_reporting: unknown
+  rate_limit_detection: unknown
+  requires_hooks: false
+rate_limit:
+  # Rate-limit output has yet to be measured for this harness.
+  patterns: []
+  auth_patterns: []
+# Map the OSC 7501 root record to member runtime_state (§6.1).
+status_map:
+  idle: idle
+  done: idle
+  working: busy
+  blocked/permission: waiting_permission
+  blocked/question: waiting_permission
+  blocked/auth: waiting_permission
+  error: unknown
+  none: unknown
+startup:
+  # The first directory trust prompt reports blocked/permission.
+  # With --add-dir, approve the separate directory prompt once per session with Down and Enter. It reports no runtime state.
+  trust_prompt_reports_status: true

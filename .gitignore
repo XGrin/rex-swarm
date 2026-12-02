@@ -1,0 +1,14 @@
+.DS_Store
+/swarm
+/bin/
+/dist/
+.swarm/
+
+# Build, test, and editor files
+*.test
+*.out
+*.prof
+coverage.*
+.idea/
+.vscode/
+.factory/

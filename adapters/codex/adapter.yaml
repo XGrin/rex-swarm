@@ -1,0 +1,42 @@
+# Capabilities measured on macOS on 2026-11-27 with Rex 0.1.0-preview.23.
+harness: codex
+tested_version: "0.172.0"
+launch:
+  # Launch directly as the Rex pane program with --keep-open.
+  keep_open: true
+  command: [codex]
+  model_args: [-m, "{model}"]
+  swarm_dir_args: [--add-dir, "{swarm_dir}"]
+  permission_policy: default-approval  # Measured with the default global approval policy in ~/.codex/config.toml.
+control:
+  # Measured on 2026-11-28. /clear starts a new conversation without a worktree picker. Escape cancels the turn and returns to idle.
+  reset_command: /clear
+  interrupt_keys: [escape]
+capabilities:
+  interactive: true
+  structured_status: osc7501
+  safe_submit: two_step
+  context_reset: slash
+  soft_interrupt: escape
+  session_resume: unknown
+  usage_reporting: unknown
+  rate_limit_detection: unknown
+  requires_hooks: false
+rate_limit:
+  # Rate-limit output has yet to be measured for this harness.
+  patterns: []
+  auth_patterns: []
+# Map the OSC 7501 root record to member runtime_state (§6.1).
+status_map:
+  idle: idle
+  done: idle
+  working: busy
+  blocked/permission: waiting_permission
+  blocked/question: waiting_permission
+  blocked/auth: waiting_permission
+  error: unknown
+  none: unknown
+startup:
+  trust_prompt_reports_status: false
+  # The directory shown during testing prompted for hooks approval on startup without reporting a runtime state.
+  hooks_review_prompt: every_launch
