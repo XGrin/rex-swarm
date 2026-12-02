@@ -305,6 +305,7 @@ type shellBlock struct {
 type shellOptions struct {
 	Command []string   `json:"command"`
 	Shell   string     `json:"shell,omitempty"`
+	Login   *bool      `json:"login,omitempty"`
 	CWD     string     `json:"cwd,omitempty"`
 	Exit    *shellExit `json:"exit,omitempty"`
 }

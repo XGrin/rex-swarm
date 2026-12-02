@@ -11,6 +11,48 @@ import (
 	"rex-swarm/internal/runtime"
 )
 
+func TestMarkedLaunchDisablesLogin(t *testing.T) {
+	r, _ := stub(t, `case "$*" in
+*'"login":false'*)
+  case "$*" in
+  "api call session.create "*) echo '{"session_id":"S1","initial_windows":[{"block_ids":["b1"]}]}';;
+  "api call -s S1 session.new_window "*) echo '{"block_ids":["b1"]}';;
+  *) exit 1;;
+  esac;;
+*) echo "direct launch must disable login" >&2; exit 1;;
+esac`)
+	spec := runtime.LaunchSpec{Session: "swarm-s1", Name: "worker@1", Dir: t.TempDir(), Marker: "marker"}
+	for _, session := range []string{"", "S1"} {
+		got, err := r.openMarkedLaunch(context.Background(), session, spec)
+		if err != nil || got.Session != "S1" || got.Block != "b1" {
+			t.Fatalf("marked launch in %q = %+v, %v", session, got, err)
+		}
+	}
+}
+
+func TestMarkedLaunchRejectsWrapperPIDs(t *testing.T) {
+	dir := t.TempDir()
+	for _, tc := range []struct {
+		name, processes string
+		wantPID         int
+	}{
+		{"login owns idle status", `{"child":{"pid":11,"name":"login"},"foreground":{"pid":11,"name":"login"}}`, 0},
+		{"env owns idle status", fmt.Sprintf(`{"child":{"pid":11,"name":"env"},"foreground":{"pid":11,"name":"env","cwd":%q}}`, dir), 0},
+		{"harness under login", fmt.Sprintf(`{"child":{"pid":11,"name":"login"},"foreground":{"pid":12,"name":"droid","cwd":%q},"ancestors":[{"pid":11,"name":"login"}]}`, dir), 12},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			r, _ := stub(t, fmt.Sprintf(`case "$*" in
+"block call -s S1 -b b1 -- process") echo '%s';;
+"block call -s S1 -b b1 -- program_status") echo '{"records":[{"state":"idle","owner":{"pid":11}}]}';;
+esac`, tc.processes))
+			pid, err := r.launchPID(context.Background(), "S1", "b1", dir)
+			if pid != tc.wantPID || (err != nil) != (tc.wantPID == 0) {
+				t.Fatalf("launch pid = %d, %v; want %d", pid, err, tc.wantPID)
+			}
+		})
+	}
+}
+
 func TestMarkedLaunchRejectsAmbiguousPaneAndUnprovedDirectory(t *testing.T) {
 	dir, other := t.TempDir(), t.TempDir()
 	spec := runtime.LaunchSpec{Session: "swarm-s1", Name: "worker@1", Dir: dir, Marker: "marker"}

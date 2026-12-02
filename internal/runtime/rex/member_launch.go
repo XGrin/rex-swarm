@@ -16,9 +16,11 @@ type markedWindow struct {
 }
 
 func (r *Rex) openMarkedLaunch(ctx context.Context, session string, spec runtime.LaunchSpec) (runtime.Terminal, error) {
+	// Rex can wrap direct commands in login on macOS unless explicitly disabled.
+	login := false
 	window := markedWindow{Label: spec.Name, Layout: layoutBlock{Block: shellBlock{
 		Flavor: shellFlavor, Label: spec.Marker,
-		Options: shellOptions{Command: spec.Command, Shell: "none", CWD: spec.Dir, Exit: &shellExit{OnCompletion: !spec.KeepOpen}},
+		Options: shellOptions{Command: spec.Command, Shell: "none", Login: &login, CWD: spec.Dir, Exit: &shellExit{OnCompletion: !spec.KeepOpen}},
 	}}}
 	type blocks struct {
 		IDs []string `json:"block_ids"`
@@ -164,7 +166,7 @@ func (r *Rex) launchPID(ctx context.Context, session, block, dir string) (int, e
 			break
 		}
 	}
-	if fg.PID == proc.Child.PID && inWorktree && foregroundProgram(fg.InvokedPath, fg.Argv0, fg.Name) != "env" {
+	if fg.PID == proc.Child.PID && inWorktree && !isLaunchWrapper(*fg) {
 		return fg.PID, nil
 	}
 	// A wrapper can have a separate harness process, and the harness can
@@ -174,15 +176,20 @@ func (r *Rex) launchPID(ctx context.Context, session, block, dir string) (int, e
 		if records, err := decodeProgramStatus(out); err == nil {
 			for _, rec := range records {
 				for _, p := range family {
-					if rec.ID == "" && rec.Owner.PID > 0 && rec.Owner.PID == p.PID {
+					if rec.ID == "" && rec.Owner.PID > 0 && rec.Owner.PID == p.PID && !isLaunchWrapper(p) {
 						return p.PID, nil
 					}
 				}
 			}
 		}
 	}
-	if inWorktree && fg.PID != proc.Child.PID {
+	if inWorktree && fg.PID != proc.Child.PID && !isLaunchWrapper(*fg) {
 		return fg.PID, nil
 	}
 	return 0, fmt.Errorf("pane %s has no confirmed process in the expected worktree", block)
+}
+
+func isLaunchWrapper(p process) bool {
+	name := foregroundProgram(p.InvokedPath, p.Argv0, p.Name)
+	return name == "env" || name == "login"
 }
